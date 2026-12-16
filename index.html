@@ -77,7 +77,7 @@ h1{font:400 clamp(17px,2.3vw,25px)/1.2 "Press Start 2P",monospace;color:var(--ga
 <p><b>Barrido.</b> La cañería arranca con aire. Se abre el venteo y después la válvula de presurización, y se sostiene a unos 5 kg/cm². El diseño de planta apunta a 5 minutos por línea.</p>
 <p><b>Presurización.</b> Se va cerrando el venteo hasta quedar solo presurizando. En planta, 20 kg/cm² llevan unas 2 horas; acá está acelerado. Sin venteo, el aire atrapado calienta la cañería.</p>
 <p><b>Igualación.</b> Una válvula principal se abre con menos de 2 kg/cm² de diferencia. Si no, el golpe daña asientos, filtros y sellos.</p>
-<p><b>Permisivos.</b> El TC no arranca con la entrada o la salida de planta cerrada, con un venteo abierto o sin separadores habilitados. Tampoco con tramos sin barrer o presurizar.</p>
+<p><b>Permisivos.</b> La entrada y la salida de planta no abren hasta que todo esté presurizado. El TC no arranca con la entrada o la salida de planta cerrada, con un venteo abierto o sin separadores habilitados. Tampoco con tramos sin barrer o presurizar.</p>
 <p><b>Anti-surge, reciclo y carga.</b> La ASV protege al compresor: empieza abierta y se cierra sola conforme hay caudal. El reciclo de planta ecualiza en el arranque, y la carga sube solo con el reciclo cerrado.</p>
 <p><b>Modelo didáctico.</b> Presiones y caudales en servicio siguen valores reales de operación. Tiempos, umbrales de daño, volúmenes venteados y tags VT son propios del juego.</p>
 <p class="aviso"><b>Aviso.</b> Aplicación con fines educativos. Se usaron como referencia modelos reales de plantas compresoras para garantizar el rigor técnico del desarrollo. No está conectada a ningún sistema de operación, no muestra datos en tiempo real y no reemplaza los procedimientos, la capacitación ni las habilitaciones de planta.</p></section>
@@ -108,39 +108,41 @@ const V={
 'ASV-6401':['TD','TS',8,1,0,1,366,152,0,0,-12,'Anti-surge automática','Compresor'],
 'V-5403':['B','D',3,1,0,1,366,184,0,0,12,'By-pass de máquina','Compresor'],
 'VT-SUC':['A',0,KV,2,0,0,118,84,1,-19,0,'Venteo colector succión','Venteos'],
-'VT-FIL':['B',0,KV,2,0,0,268,84,1,-19,0,'Venteo salida de separadores','Venteos'],
-'VT-TC':['TD',0,KV,2,0,0,418,84,1,17,-8,'Venteo turbocompresor','Venteos'],
-'VT-DES':['D',0,KV,2,0,0,612,84,1,-19,0,'Venteo colector descarga','Venteos']};
+'VT-FIL':['B',0,22,2,0,0,268,84,1,-19,0,'Venteo salida de separadores','Venteos'],
+'VT-TC':['TD',0,22,2,0,0,418,84,1,17,-8,'Venteo turbocompresor','Venteos'],
+'VT-DES':['D',0,22,2,0,0,612,84,1,-19,0,'Venteo colector descarga','Venteos']};
 const PM_T=[['PM 1001',164,71.6,'PT Tratayén',250],['PM 1002',365,65.5,'Loop NBA II',276],['PM 1090',40,89.1,'PAE',302]];
 const IDS=Object.keys(V);
 const PLANTS={
 tra:{name:'PC Tratayén',pm:PM_T,fan:4,fmin:3,fe:.143,q:569,pref:60,k:9.77,far:47,amb:25,tin:24.9,t0:22,p0:45,qm:1057,h0:.42,ex:.2535,sp:60,ng:62.5,pmin:70,pahh:90,dpk:.014/587**2,best:'planta-best',out:'PM 1005',to:'a GPM ►',tags:{},
- txt:'La planta vuelve de mantenimiento: está aislada, sin presión y llena de aire. El GPM pasa por el by-pass. Tu turno: habilitar las tres entradas, barrer, presurizar, arrancar el turbocompresor y cerrar el by-pass.'},
+ txt:'La planta vuelve de mantenimiento: está aislada, sin presión y llena de aire. El GPM pasa por el by-pass. Tu turno: habilitar las tres entradas, barrer, presurizar, arrancar el turbocompresor, cerrar el by-pass y tomar carga.'},
 sal:{name:'PC Salliqueló',pm:[],fan:2,fmin:2,fe:.1,q:546,pref:54.5,k:13.65,far:48.3,amb:18,tin:16,t0:18,p0:53.5,qm:870,h0:.3,ex:.26,sp:60.8,ng:58.6,pmin:60,pahh:75,dpk:.015/533**2,best:'planta-best-sal',out:'PM 1003',to:'a PC Saturno ►',
  tags:{'V-12001':'V-52001','V-15001':'V-55001','V-15002':'V-55002','V-15301':'V-55301','V-15302':'V-55302','V-5006':'V-5009','V-5009':'V-5006','V-5024':'V-5027','V-5007':'V-5010','V-5010':'V-5010-2','V-5025':'V-5028','V-6019':'V-6022','V-6211':'V-6216','V-5403':'V-5130','FS-5101':'FS-5102','FS-5102':'FS-5101'},
  txt:'Final del GPM: acá el gas llega por una sola línea y sale hacia PC Saturno. La planta vuelve de mantenimiento, aislada y llena de aire, con el gas pasando por el by-pass. Son dos aeroenfriadores y otros tags: leé bien antes de tocar.'}};
 let pl='tra',PL=PLANTS.tra,PM=PM_T,FAN=[];
 const TAGS=/V-\d{4,5}|FS-510\d/g,tr=t=>t.replace(TAGS,x=>PL.tags[x]||x),fy=k=>PL.fan===4?108+k*23:120+k*44;
-const SEC={SUC:{n:['A'],v:'VT-SUC',m:'A',src:'IN',x:58,y:212,t:'Colector de succión'},FIL:{n:['F1','F2','B'],v:'VT-FIL',m:'B',src:'A',x:186,y:208,t:'Separadores'},TC:{n:['TS','TD'],v:'VT-TC',m:'TD',src:'B',x:366,y:209,t:'Turbocompresor'},DES:{n:['D'],v:'VT-DES',m:'D',src:'B',x:506,y:209,t:'Descarga'}};
+const SEC={SUC:{n:['A'],v:'VT-SUC',m:'A',src:'IN',x:58,y:212,t:'Colector de succión'},FIL:{n:['F1','F2','B'],v:'VT-FIL',m:'B',src:'IN',x:186,y:208,t:'Separadores'},TC:{n:['TS','TD'],v:'VT-TC',m:'TD',src:'IN',x:366,y:209,t:'Turbocompresor'},DES:{n:['D'],v:'VT-DES',m:'D',src:'IN',x:506,y:209,t:'Descarga'}};
 const swept=k=>SEC[k].n.every(pure),full=k=>swept(k)&&!S.t[SEC[k].v]&&SEC[k].n.every(n=>p(n)>45&&Math.abs(p(SEC[k].src)-p(n))<1.2);
 const filt=()=>(S.v['V-5006']>.9&&S.v['V-5024']>.9)||(S.v['V-5007']>.9&&S.v['V-5025']>.9);
+const ready=k=>swept(k)&&!S.t[SEC[k].v]&&SEC[k].n.every(n=>p(n)>45);
 const STEPS=[
 ['Habilitar las tres entradas',{'PM 1001':1,'PM 1002':1,'PM 1090':1},s=>s.pm.every(x=>x)&&p('IN')>57,'Abrí PM 1001, 1002 y 1090: la suma de las tres es el gas de entrada a la planta.'],
 ['Barrer el colector de succión',{'VT-SUC':1,'V-15002':1},s=>swept('SUC'),'Hay aire adentro. Abrí VT-SUC, el primer venteo, y recién ahí V-15002. Se barre hasta los separadores, a unos 5 kg/cm² durante 5 minutos de planta.'],
 ['Presurizar el colector de succión',{'VT-SUC':0,'V-15002':1},s=>full('SUC'),'Colector barrido. Andá cerrando VT-SUC: primero a 50%, después del todo, hasta que V-15002 quede solo presurizando.'],
-['Abrir succión principal',{'V-15001':1},s=>s.v['V-15001']>.9&&s.done[2],'Colector presurizado con éxito. Con menos de 2 kg/cm² de diferencia, abrí V-15001.'],
 ['Barrer los separadores',{'VT-FIL':1,'V-5024':1,'V-5025':1,'V-5009':1,'V-5010':1},s=>swept('FIL'),'Ahora los separadores: abrí VT-FIL y las salidas V-5024 y V-5025. Después dales gas por las válvulas chicas, V-5009 y V-5010.'],
-['Presurizar los separadores',{'VT-FIL':0,'V-5009':1,'V-5010':1},s=>full('FIL'),'Separadores barridos. Andá cerrando VT-FIL hasta que V-5009 y V-5010 queden solo presurizando.'],
-['Habilitar los separadores',{'V-5006':1,'V-5007':1},s=>s.v['V-5006']>.9&&s.v['V-5007']>.9&&s.done[5],'Separadores presurizados con éxito. Abrí las entradas principales V-5006 y V-5007.'],
-['Barrer la descarga',{'VT-DES':1,'V-5403':1},s=>swept('DES'),'Mismo criterio en la descarga: primero VT-DES, después V-5403. Cinco minutos a 5 kg/cm².'],
-['Barrer el turbocompresor',{'VT-TC':1,'V-6003':1},s=>swept('TC'),'Ahora la carcasa: abrí VT-TC y barré por V-6003.'],
-['Presurizar descarga y TC',{'VT-DES':0,'VT-TC':0,'V-5403':1,'V-6003':1},s=>full('DES')&&full('TC'),'Todo barrido. Andá cerrando VT-DES y VT-TC hasta que queden solo presurizando por V-5403 y V-6003.'],
-['Alinear TC y salida de planta',{'V-6019':1,'V-6211':1,'V-15301':1},s=>['V-6019','V-6211','V-15301'].every(i=>s.v[i]>.9),'Con menos de 2 kg/cm² de diferencia, abrí V-6019, V-6211 y V-15301.'],
-['Abrir reciclo y encender aeros',{'PCV-5401':1,'FF-5201':1,'FF-5202':1,'FF-5203':1,'FF-5204':1},s=>s.v['PCV-5401']>.9&&fans()>=PL.fmin,'El reciclo de planta ecualiza en el arranque: abrí PCV-5401 y poné los aeroenfriadores en marcha. La ASV-6401 ya está abierta sola.'],
-['Arrancar el TC',{TC:1},s=>s.npt>40,'Permisivos listos. Dale Arrancar. La ASV-6401 se va a ir cerrando conforme la máquina mueva caudal.'],
-['Cerrar el reciclo de planta',{'PCV-5401':0},s=>s.npt>40&&s.v['ASV-6401']<.05&&s.v['PCV-5401']<.05,'Máquina en velocidad mínima y moviendo caudal. Cerrá PCV-5401: con el reciclo abierto no se puede tomar carga.'],
-['Aumentar la carga',{up:1},s=>s.npt>PL.sp-1&&s.v['PCV-5401']<.05,'Reciclo cerrado. Subí la consigna de NPT con el botón + hasta la carga de servicio.'],
-['Cerrar el by-pass de planta',{'V-12001':0},s=>s.won,'Última maniobra: cerrá V-12001 y mantené la planta estable.']];
+['Presurizar los separadores',{'VT-FIL':0,'V-5009':1,'V-5010':1},s=>full('FIL'),'Separadores barridos. Andá cerrando VT-FIL hasta que queden solo presurizando.'],
+['Barrer el colector de descarga',{'VT-DES':1,'V-5403':1},s=>swept('DES'),'Mismo criterio en la descarga: primero VT-DES, después V-5403.'],
+['Presurizar el colector de descarga',{'VT-DES':0,'V-5403':1},s=>full('DES'),'Descarga barrida. Andá cerrando VT-DES y dejá que V-5403 la presurice.'],
+['Abrir el reciclo de planta',{'PCV-5401':1},s=>s.v['PCV-5401']>.9&&s.done[6],'Succión, separadores y descarga presurizados. Abrí PCV-5401: el reciclo ecualiza los dos colectores.'],
+['Habilitar los separadores',{'V-5006':1,'V-5007':1},s=>s.v['V-5006']>.9&&s.v['V-5007']>.9&&s.done[4],'Con la presión igualada, abrí las entradas principales V-5006 y V-5007.'],
+['Barrer el turbocompresor',{'VT-TC':1,'V-6003':1},s=>swept('TC'),'Queda la carcasa: abrí VT-TC y barré por V-6003.'],
+['Presurizar el turbocompresor',{'VT-TC':0,'V-6003':1},s=>full('TC'),'TC barrido. Andá cerrando VT-TC y esperá que llegue a presión de línea.'],
+['Abrir entrada y salida de planta',{'V-15001':1,'V-15301':1},s=>s.v['V-15001']>.9&&s.v['V-15301']>.9,'Toda la planta está presurizada. Con menos de 2 kg/cm² de diferencia, abrí V-15001 y V-15301.'],
+['Abrir entrada y salida del TC',{'V-6019':1,'V-6211':1},s=>s.v['V-6019']>.9&&s.v['V-6211']>.9,'Abrí la succión y la descarga de la máquina: V-6019 y V-6211.'],
+['Arrancar el TC y encender aeros',{'FF-5201':1,'FF-5202':1,'FF-5203':1,'FF-5204':1},s=>s.npt>40&&fans()>=PL.fmin,'Permisivos listos. Dale Arrancar y encendé los aeroenfriadores. La ASV-6401 se cierra sola conforme la máquina mueva caudal.'],
+['Cerrar el reciclo de planta',{'PCV-5401':0},s=>s.npt>40&&s.v['ASV-6401']<.05&&s.v['PCV-5401']<.05,'Máquina en velocidad mínima y moviendo caudal. Cerrá PCV-5401.'],
+['Cerrar el by-pass de planta',{'V-12001':0},s=>s.npt>40&&s.v['V-12001']<.02,'Cerrá V-12001: desde ahora todo el gas pasa por la máquina.'],
+['Aumentar la carga del TC',{up:1},s=>s.won,'Última maniobra: subí la consigna de NPT con el botón + hasta la carga de servicio y mantené la planta estable.']];
 const fresh=m=>{const o={mode:m||'guia',run:0,over:0,won:0,free:0,time:0,hp:3,vent:0,hold:0,P:[PL.p0,PL.p0,0,0,0,0,0,0,0],Y:[1,1,0,0,0,0,0,0,0],T:[PL.tin,PL.tin,...Array(7).fill(PL.t0)],t:{},v:{},pl,pm:PM.map(()=>0),fan:FAN.map(()=>0),fp:FAN.map(()=>0),st:'off',sc:0,ngp:0,npt:0,sp:PL.sp-15,qc:0,bt:{},ok:{},fl:{},asm:0,dz:{},done:PM.length?[]:[1],dirt:[0,0],clean:[0,0],surge:0,low:0,log:[],ev:30,evn:0,q:{},msg:'',mt:0,esds:0,pmb:0};
 for(const i of IDS)o.t[i]=o.v[i]=i==='V-12001'||i==='ASV-6401'?1:0;return o};
 let S,blast=0,shake=0,clk=0,hov=null;
@@ -157,6 +159,7 @@ function toggle(i){
  if(k>=0){if(S.pmb>0&&S.pmb0===k&&!S.pm[k])return say('Esa entrada está cerrada aguas arriba. Cuidá el caudal del TC hasta que vuelva.');S.pm[k]^=1;log(i+(S.pm[k]?' habilitada':' cerrada'));snd('click');return ui()}
  k=FAN.indexOf(i);if(k>=0){S.fan[k]^=1;log(i+(S.fan[k]?' en marcha':' detenido'));snd('click');return ui()}
  if(i==='ASV-6401'){S.asm^=1;snd('click');log(S.asm?'ASV-6401 en manual, cerrada: sin protección anti-surge':'ASV-6401 en automático',S.asm?'al':'');say(S.asm?'Sacaste la ASV-6401 de automático. Si falta caudal, nada protege al compresor.':'ASV-6401 en automático: abre si falta caudal y cierra cuando sobra.');return ui()}
+ if((i==='V-15001'||i==='V-15301')&&!S.t[i]&&Math.abs(dp(i))<=2){const f=Object.keys(SEC).filter(k=>!ready(k)).map(k=>SEC[k].t.toLowerCase());if(f.length){snd('bad');log(i+' bloqueada: planta sin presurizar','al');return say(i+' no abre hasta completar la presurización de la planta. Falta: '+f.join(', ')+'.',8)}}
  const d=V[i],vt=!d[1],o=S.t[i]=vt?(S.t[i]===1?.5:S.t[i]?0:1):S.t[i]?0:1;snd('click');log(o===.5?i+' a 50%':(o?'Abre ':'Cierra ')+i);
  if(o&&d[4]){const x=Math.abs(dp(i));if(x>2)hurt(x>20?2:1,`${i} abierta con ${x.toFixed(1)} kg/cm² de diferencia: golpe de presión.`,'Presurizá primero por el by-pass chico y abrí la principal con menos de 2 kg/cm² de diferencia.')}
  if(o===1&&vt&&p(d[0])>20)say('Estás venteando gas a presión. Es emisión y pérdida: cerralo salvo emergencia.');
@@ -224,9 +227,9 @@ function step(dt){
  if(Pn[1]<49&&S.done[0]){S.low+=dt;if(S.low>.5&&S.low-dt<=.5)log('Baja presión hacia el GPM','al');if(S.low>12){S.low=0;hurt(1,'Cortaste el transporte al GPM demasiado tiempo.','Mantené el by-pass V-12001 abierto hasta que el compresor esté en carga.')}}else S.low=0;
  if(S.over)return;
  // progreso
- STEPS.forEach((s,i)=>{if(!S.done[i]&&(i<13||S.done[12])&&s[2](S)){S.done[i]=1;log('Completado: '+s[0].toLowerCase(),'ok');snd('ok')}});
+ STEPS.forEach((s,i)=>{if(!S.done[i]&&(i<14||S.done[13])&&s[2](S)){S.done[i]=1;log('Completado: '+s[0].toLowerCase(),'ok');snd('ok')}});
  const good=S.st==='run'&&S.v['V-12001']<.02&&S.v['PCV-5401']<.05&&S.npt>PL.sp-1&&!S.asm&&Pn[1]>PL.pmin&&S.T[8]<44&&S.surge===0;
- if(!S.won){S.hold=good?S.hold+dt:0;if(S.hold>8){S.won=1;S.done[15]=1;win()}}
+ if(!S.won){S.hold=good?S.hold+dt:0;if(S.hold>8){S.won=1;S.done[16]=1;win()}}
  if(S.free)events(dt)}
 const NAM={A:'el colector de succión',F1:'el filtro FS-5101',F2:'el filtro FS-5102',B:'la salida de filtros',TS:'la carcasa del TC',TD:'la descarga del TC',D:'el colector de descarga'};let bx='A';
 function events(dt){
@@ -259,7 +262,7 @@ function wants(i){if(S.mode!=='guia'||!S.run)return 0;const c=cur();if(c<0)retur
 const TX={off:'Detenido',stop:'Parando'};
 function ui(){
  $('hp').textContent='♥'.repeat(S.hp)+'♡'.repeat(3-S.hp);$('hp').setAttribute('aria-label','Integridad: '+S.hp+' de 3');$('tm').textContent=fmt(S.time);$('vg').textContent=S.vent.toFixed(0);
- $('ngp').textContent=S.ngp.toFixed(1)+'%';$('npt').textContent=S.npt.toFixed(1)+'%';$('sp').textContent=S.sp.toFixed(S.sp%1?1:0);{const w=S.mode==='guia'&&S.run?cur():-1;$('on').classList.toggle('hint',w===12&&S.st==='off');$('up').classList.toggle('hint',w===14&&S.sp<PL.sp)}
+ $('ngp').textContent=S.ngp.toFixed(1)+'%';$('npt').textContent=S.npt.toFixed(1)+'%';$('sp').textContent=S.sp.toFixed(S.sp%1?1:0);{const w=S.mode==='guia'&&S.run?cur():-1;$('on').classList.toggle('hint',w===13&&S.st==='off');$('up').classList.toggle('hint',w===16&&S.sp<PL.sp)}
  $('tcs').textContent=S.st==='start'?(S.sc<3?'Virando con arrancador':S.sc<6?'Barrido de turbina':S.sc<9?'Encendido y aceleración':'Acelerando la potencia'):S.st==='run'?`En marcha, relación ${S.r.toFixed(2)}${S.sp<PL.sp?', carga mínima':''}`:TX[S.st];
  $('on').disabled=S.st!=='off'||!S.run;$('off').disabled=!running();
  const c=cur();li.forEach((l,i)=>l.className=S.done[i]?'ok':i===c&&S.mode==='guia'?'now':'');li.forEach((l,i)=>l.lastElementChild.textContent=S.mode==='guia'||S.done[i]?STEPS[i][0]:'Maniobra pendiente');

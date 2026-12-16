@@ -13,7 +13,23 @@ Abrí `index.html` en el navegador. No necesita instalación ni servidor. Las fu
 - **Modo guiado:** el operador indica la próxima maniobra y la válvula correspondiente titila.
 - **Modo examen:** sin ayuda ni secuencia a la vista.
 
-Se gana al cerrar el by-pass de planta y sostener la planta en carga durante 8 segundos.
+Se gana al llevar el TC a la carga de servicio, con el by-pass cerrado, y sostener la planta estable durante 8 segundos.
+
+## Secuencia
+
+1. Habilitar PM 1001, 1002 y 1090 (solo Tratayén).
+2. Barrer y presurizar el colector de succión.
+3. Barrer y presurizar los separadores.
+4. Barrer y presurizar el colector de descarga.
+5. Abrir el reciclo de planta.
+6. Habilitar los separadores.
+7. Barrer y presurizar el TC.
+8. Abrir entrada y salida de planta.
+9. Abrir entrada y salida del TC.
+10. Arrancar el TC y encender los aeroenfriadores.
+11. Cerrar el reciclo de planta.
+12. Cerrar el by-pass de planta.
+13. Aumentar la carga del TC.
 
 ## Reglas de operación
 
@@ -24,6 +40,7 @@ Se gana al cerrar el by-pass de planta y sostener la planta en carga durante 8 s
 | Presurización | Se cierra el venteo de a poco (100%, 50%, cerrado) hasta quedar solo presurizando |
 | Sin barrer | El aire atrapado calienta la cañería y termina en explosión |
 | Válvulas principales | Diferencial máximo de 2 kg/cm². Más de 2 quita 1 corazón, más de 20 quita 2 |
+| Entrada y salida de planta | No abren hasta que toda la planta esté barrida y presurizada |
 | Permisivos del TC | Entrada y salida de planta abiertas, válvulas del TC abiertas, venteos cerrados, al menos un separador habilitado, tramos barridos y presurizados |
 | ASV | Automática: empieza abierta, cierra conforme hay caudal y abre si falta |
 | Reciclo de planta | Abierto para ecualizar en el arranque. La carga no sube hasta cerrarlo |
