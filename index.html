@@ -55,7 +55,7 @@ h1{font:400 clamp(17px,2.3vw,25px)/1.2 "Press Start 2P",monospace;color:var(--ga
 #vs em{font-style:normal;font-size:19px}#vs .hint,.tc .hint{outline:3px solid var(--gas);outline-offset:-1px}
 #log{list-style:none;margin-top:8px;font-size:19px;line-height:1.05;max-height:400px;overflow:auto}#log li{padding:5px 0;border-bottom:2px solid var(--edge)}
 #log .bad{color:#ff9c8c}#log .ok{color:var(--ok)}#log .al{color:var(--gas)}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px 26px}.how h2{grid-column:1/-1}.how p b{font-weight:400;color:var(--gas)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px 26px}.how h2{grid-column:1/-1}.how .aviso{grid-column:1/-1;border-top:3px solid var(--edge);padding-top:12px}#ov .av{font-size:18px;line-height:1.1;color:var(--dim)}.how p b{font-weight:400;color:var(--gas)}
 @media(max-width:1080px){.col{display:contents}.side{order:1}.pv{order:2}.lg{order:3}.how{order:4}}
 </style>
 <section class="box pv"><h2>Panel de válvulas y equipos</h2><div id="vs"></div></section>
@@ -79,7 +79,8 @@ h1{font:400 clamp(17px,2.3vw,25px)/1.2 "Press Start 2P",monospace;color:var(--ga
 <p><b>Igualación.</b> Una válvula principal se abre con menos de 2 kg/cm² de diferencia. Si no, el golpe daña asientos, filtros y sellos.</p>
 <p><b>Permisivos.</b> El TC no arranca con la entrada o la salida de planta cerrada, con un venteo abierto o sin separadores habilitados. Tampoco con tramos sin barrer o presurizar.</p>
 <p><b>Anti-surge, reciclo y carga.</b> La ASV protege al compresor: empieza abierta y se cierra sola conforme hay caudal. El reciclo de planta ecualiza en el arranque, y la carga sube solo con el reciclo cerrado.</p>
-<p><b>Modelo didáctico.</b> Presiones y caudales en servicio siguen la pantalla SCADA. Tiempos, umbrales de daño, volúmenes venteados y tags VT son propios del juego y no reemplazan el procedimiento de planta.</p></section>
+<p><b>Modelo didáctico.</b> Presiones y caudales en servicio siguen valores reales de operación. Tiempos, umbrales de daño, volúmenes venteados y tags VT son propios del juego.</p>
+<p class="aviso"><b>Aviso.</b> Aplicación con fines educativos. Se usaron como referencia modelos reales de plantas compresoras para garantizar el rigor técnico del desarrollo. No está conectada a ningún sistema de operación, no muestra datos en tiempo real y no reemplaza los procedimientos, la capacitación ni las habilitaciones de planta.</p></section>
 </div>
 <script>
 {
@@ -235,7 +236,7 @@ function events(dt){
 let ovt=0;
 function show(t,a,b,c,btn){const d=$('ov').firstElementChild;d.replaceChildren();const e=(g,x,k)=>{const n=document.createElement(g);n.textContent=x;if(k)n.className=k;return n};const s=e('strong',t);s.style.color=c;d.append(s,e('p',tr(a)));if(b)d.append(e('p',tr(b)));const r=e('div','','row');(btn||[['Volver a intentar',()=>begin(S.mode),'go'],['Cambiar modo',intro]]).forEach(([x,f,k])=>{const q=e('button',x,k);q.onclick=f;r.append(q)});d.append(r);clearTimeout(ovt);ovt=setTimeout(()=>$('ov').hidden=false,blast?1500:0)}
 const other=()=>pl==='tra'?'sal':'tra';
-function intro(){S=fresh();blast=0;ui();drawLog();show(PL.name,PL.txt,'Tocá las válvulas en el esquema o en el panel. Tenés tres corazones y un botón de ESD.','var(--gas)',[['Modo guiado',()=>begin('guia'),'go'],['Modo examen, sin ayuda',()=>begin('examen')],['Ir a '+PLANTS[other()].name,()=>{setPlant(other());intro()}]])}
+function intro(){S=fresh();blast=0;ui();drawLog();show(PL.name,PL.txt,'Tocá las válvulas en el esquema o en el panel. Tenés tres corazones y un botón de ESD.','var(--gas)',[['Modo guiado',()=>begin('guia'),'go'],['Modo examen, sin ayuda',()=>begin('examen')],['Ir a '+PLANTS[other()].name,()=>{setPlant(other());intro()}]]);const v=document.createElement('p');v.className='av';v.textContent='Aplicación con fines educativos, basada en modelos reales de plantas compresoras. No reemplaza los procedimientos de planta.';$('ov').firstElementChild.append(v)}
 function begin(m){clearTimeout(ovt);S=fresh(m);S.run=1;blast=0;shake=0;$('ov').hidden=true;log('Toma de turno. Planta aislada y con aire');ui()}
 function win(){S.run=0;snd('win');const ex=S.vent>6000?1:0,st=clamp(3-(3-S.hp)-ex-(S.esds?1:0),1,3);let best=0;try{best=+localStorage.getItem(PL.best)||0;if(!best||S.time<best)localStorage.setItem(PL.best,best=S.time)}catch{}
  show('¡EN SERVICIO!',`${'★'.repeat(st)}${'☆'.repeat(3-st)}  Planta en carga en ${fmt(S.time)}, descarga a ${p('OUT').toFixed(1)} kg/cm² y ${S.qd.toFixed(0)} Msm³/h ${PM.length?'hacia el GPM':'hacia PC Saturno'}.${best?' Mejor tiempo: '+fmt(best)+'.':''}`,`Gas venteado: ${S.vent.toFixed(0)} sm³${ex?', más de lo necesario para barrer':''}. Daños: ${3-S.hp}. El reloj está acelerado: en planta, cada 20 kg/cm² de presurización lleva unas 2 horas. Podés seguir de turno con fallas: filtros que se saturan, aeros que disparan y caídas en el gas de entrada.`,'var(--ok)',[['Seguir de turno',()=>{S.run=1;S.free=1;$('ov').hidden=true;log('Turno con fallas')},'go'],['Ir a '+PLANTS[other()].name,()=>{setPlant(other());intro()}],['Jugar de nuevo',intro]])}

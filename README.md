@@ -2,7 +2,9 @@
 
 Juego de simulación en estilo 16 bits para aprender a operar una planta compresora de gas. Incluye dos plantas: PC Tratayén y PC Salliqueló.
 
-Es material didáctico. No reemplaza el procedimiento de planta.
+## Aviso
+
+Aplicación con fines educativos. Se usaron como referencia modelos reales de plantas compresoras para garantizar el rigor técnico del desarrollo. No está conectada a ningún sistema de operación, no muestra datos en tiempo real y no reemplaza los procedimientos, la capacitación ni las habilitaciones de planta.
 
 ## Cómo se juega
 
