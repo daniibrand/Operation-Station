@@ -19,7 +19,8 @@ Se gana al cerrar el by-pass de planta y sostener la planta en carga durante 8 s
 
 | Tema | Criterio en el juego |
 |---|---|
-| Barrido | Venteo abierto primero, después la válvula de presurización. Unos 5 kg/cm² durante 5 minutos de planta (13 s de juego) |
+| Barrido | Venteo abierto primero, después la válvula de presurización. Unos 5 kg/cm² durante 5 minutos de planta (11 s de juego) |
+| Orden de la succión | Primero el colector, con `VT-SUC` antes de los separadores. Después los separadores, con `VT-FIL` a la salida y gas por sus válvulas de presurización |
 | Presurización | Se cierra el venteo de a poco (100%, 50%, cerrado) hasta quedar solo presurizando |
 | Sin barrer | El aire atrapado calienta la cañería y termina en explosión |
 | Válvulas principales | Diferencial máximo de 2 kg/cm². Más de 2 quita 1 corazón, más de 20 quita 2 |
@@ -39,4 +40,4 @@ Todo está en `index.html`:
 - `STEPS`: secuencia del modo guiado.
 - `step()`: modelo físico, protecciones y daños.
 
-Los tags `VT-SUC`, `VT-TC` y `VT-DES`, los tiempos y los umbrales de daño son propios del juego.
+Los tags `VT-SUC`, `VT-FIL`, `VT-TC` y `VT-DES`, los tiempos y los umbrales de daño son propios del juego.
